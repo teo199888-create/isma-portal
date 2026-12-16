@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الإدارة البحرية الشامل - الهيأة البحرية العراقية العليا</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-2: #13315c;
+      --gold: #c9a227;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #64748b;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 20px 28px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; color: #dbeafe; font-size: 0.9rem; }
+    .container { max-width: 1280px; margin: 22px auto; padding: 0 16px 40px; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .stat-card .label { color: var(--muted); font-size: 0.85rem; }
+    .stat-card .num { font-size: 1.7rem; font-weight: 700; margin-top: 6px; color: var(--navy); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--navy); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+    }
+    button {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: var(--navy-2); }
+    button.danger { background: #dc2626; padding: 6px 10px; font-size: 0.8rem; }
+    button.secondary, a.secondary {
+      background: #334155;
+      text-decoration: none;
+      display: inline-block;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .forms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-row .full { grid-column: span 2; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge.ساري { background: var(--ok-bg); color: var(--ok); }
+    .badge.قريب\ الانتهاء { background: var(--warn-bg); color: var(--warn); }
+    .badge.منتهي { background: var(--bad-bg); color: var(--bad); }
+    .alerts-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>نظام الإدارة البحرية الشامل (ISMA Portal)</h1>
+      <p>إدارة السفن والوحدات البحرية، إجازات البحارة، والشركات الملاحية — البصرة</p>
+    </div>
+    <div class="no-print">
+      <button type="button" onclick="window.print()">طباعة / حفظ تقرير PDF</button>
+      <form method="post" action="/logout" style="display:inline; margin-right:8px;">
+        <button type="submit" style="background:#dc2626;">تسجيل خروج</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid-stats">
+      <div class="stat-card">
+        <div class="label">السفن المسجلة</div>
+        <div class="num">{{ stats.vessels_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">البحارة المجازون</div>
+        <div class="num">{{ stats.seafarers_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">الشركات البحرية</div>
+        <div class="num">{{ stats.companies_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">إجازات قريبة الانتهاء (30 يوماً أو أقل)</div>
+        <div class="num" style="color: var(--warn);">{{ stats.expiring_soon_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">إجازات منتهية الصلاحية</div>
+        <div class="num" style="color: var(--bad);">{{ stats.expired_count }}</div>
+      </div>
+    </div>
+
+    {% if expiring_soon or expired_items %}
+    <div class="alerts-box">
+      <strong>تنبيهات الرقابة والصلاحية:</strong>
+      يوجد {{ expiring_soon|length }} سجل قريب الانتهاء و {{ expired_items|length }} سجل منتهي الصلاحية يتطلب متابعة أو تجديد.
+    </div>
+    {% endif %}
+
+    <div class="panel no-print">
+      <h2>بحث وتصفية السجلات</h2>
+      <form class="filter-bar" method="get" action="/">
+        <input type="text" name="q" value="{{ q }}" placeholder="ابحث بالاسم، رقم التسجيل، الميناء، أو الدرجة..." style="min-width: 280px;" />
+        <select name="status_filter">
+          {% for st in ["الكل", "ساري", "قريب الانتهاء", "منتهي"] %}
+            <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>الحالة: {{ st }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">تطبيق الفلتر</button>
+        <a class="secondary" href="/">إعادة ضبط</a>
+      </form>
+    </div>
+
+    <div class="forms-grid no-print">
+      <div class="panel">
+        <h2>إضافة سفينة / وحدة بحرية</h2>
+        <form method="post" action="/vessels/add">
+          <div class="form-row">
+            <input type="text" name="name" placeholder="اسم السفينة" required />
+            <input type="text" name="reg_number" placeholder="رقم التسجيل (مثلاً IRQ-VSL-400)" required />
+            <input type="text" name="vessel_type" placeholder="النوع (ناقلة، قاطرة...)" required />
+            <input type="text" name="port_name" placeholder="الميناء (أم قصر، الفاو...)" required />
+            <input type="number" step="0.1" name="tonnage" placeholder="الحمولة (طن)" required />
+            <input type="date" name="expiry_date" required />
+          </div>
+          <button type="submit">حفظ السفينة</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>إضافة بحار / كادر بحري</h2>
+        <form method="post" action="/seafarers/add">
+          <div class="form-row">
+            <input type="text" name="full_name" placeholder="الاسم الثلاثي" required />
+            <input type="text" name="passport_no" placeholder="رقم الجواز البحري" required />
+            <input type="text" name="rank_title" placeholder="الدرجة / المهنة (ربان، مهندس...)" required />
+            <input type="text" name="nationality" value="عراقي" required />
+            <div class="full"><input type="date" name="expiry_date" style="width: 100%;" required /></div>
+          </div>
+          <button type="submit">حفظ بيانات البحار</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>إضافة شركة بحرية / توكيل ملاحي</h2>
+        <form method="post" action="/companies/add">
+          <div class="form-row">
+            <input type="text" name="company_name" placeholder="اسم الشركة" required />
+            <input type="text" name="license_no" placeholder="رقم الإجازة" required />
+            <input type="text" name="activity_type" placeholder="النشاط البحري" required />
+            <input type="text" name="city" value="البصرة" required />
+            <div class="full"><input type="date" name="expiry_date" style="width: 100%;" required /></div>
+          </div>
+          <button type="submit">حفظ الشركة</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>سجل السفن والوحدات البحرية ({{ vessels|length }})</h2>
+        <a class="secondary no-print" href="/export/vessels">تصدير CSV</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>رقم التسجيل</th>
+            <th>النوع</th>
+            <th>الميناء</th>
+            <th>الحمولة</th>
+            <th>تاريخ الانتهاء</th>
+            <th>الحالة</th>
+            <th class="no-print">إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vessels %}
+          <tr>
+            <td>{{ v.name }}</td>
+            <td>{{ v.reg_number }}</td>
+            <td>{{ v.vessel_type }}</td>
+            <td>{{ v.port_name }}</td>
+            <td>{{ v.tonnage }}</td>
+            <td>{{ v.expiry_date }}</td>
+            <td><span class="badge {{ v.status }}">{{ v.status }}</span></td>
+            <td class="no-print">
+              <form method="post" action="/vessels/delete/{{ v.id }}" style="display:inline;">
+                <button class="danger" type="submit">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>سجل البحارة والإجازات ({{ seafarers|length }})</h2>
+        <a class="secondary no-print" href="/export/seafarers">تصدير CSV</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الجواز البحري</th>
+            <th>الدرجة</th>
+            <th>الجنسية</th>
+            <th>انتهاء الإجازة</th>
+            <th>الحالة</th>
+            <th class="no-print">إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in seafarers %}
+          <tr>
+            <td>{{ s.full_name }}</td>
+            <td>{{ s.passport_no }}</td>
+            <td>{{ s.rank_title }}</td>
+            <td>{{ s.nationality }}</td>
+            <td>{{ s.expiry_date }}</td>
+            <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+            <td class="no-print">
+              <form method="post" action="/seafarers/delete/{{ s.id }}" style="display:inline;">
+                <button class="danger" type="submit">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>سجل الشركات البحرية والتوكيلات ({{ companies|length }})</h2>
+        <a class="secondary no-print" href="/export/companies">تصدير CSV</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الشركة</th>
+            <th>رقم الإجازة</th>
+            <th>النشاط</th>
+            <th>المحافظة</th>
+            <th>تاريخ الانتهاء</th>
+            <th>الحالة</th>
+            <th class="no-print">إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in companies %}
+          <tr>
+            <td>{{ c.company_name }}</td>
+            <td>{{ c.license_no }}</td>
+            <td>{{ c.activity_type }}</td>
+            <td>{{ c.city }}</td>
+            <td>{{ c.expiry_date }}</td>
+            <td><span class="badge {{ c.status }}">{{ c.status }}</span></td>
+            <td class="no-print">
+              <form method="post" action="/companies/delete/{{ c.id }}" style="display:inline;">
+                <button class="danger" type="submit">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
